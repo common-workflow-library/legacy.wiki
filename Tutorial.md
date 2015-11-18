@@ -33,10 +33,10 @@ Options:
 			genome.ucsc.edu/goldenPath/help/bedgraph.html
         ...
 ```
-Now I know the list of args, base command and I'm ready to write few lines of CWL file. To wrap a command line tool I will use YAML syntax and the object for the command line tool is  [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) class ). To execute my first tool I have to specify: *baseCommand, inputs, outputs*.
+Now I know the list of args, base command and I'm ready to write few lines of CWL file. To wrap a command line tool I will use YAML syntax and the object for the command line tool is  [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) class ). To execute my first tool I have to specify: *baseCommand, inputs, outputs*. Lets create a first cwl file ```bedtools-genomecov.cwl```, don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```) with next lines:
 ```yaml
+#!/usr/bin/env cwl-runner
 class: CommandLineTool
-
 description: |
   Tool:    bedtools genomecov (aka genomeCoverageBed)
   Sources: https://github.com/arq5x/bedtools2
@@ -46,5 +46,97 @@ inputs: []
 outputs: []
 baseCommand: ["bedtools", "genomecov"]
 ```
-From the help I know that genomecov requires -i if it is bed/gff/vcf file formats or -ibam if it is bam format. 
+Congratulations, now we can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov. 
 
+Now is the time to add all the inputs that we going to use:
+
+```yaml
+#!/usr/bin/env cwl-runner
+
+class: CommandLineTool
+
+description: |
+  Tool:    bedtools genomecov (aka genomeCoverageBed)
+  Sources: https://github.com/arq5x/bedtools2
+  Summary: Compute the coverage of a feature file among a genome.
+  Usage: bedtools genomecov [OPTIONS] -i <bed/gff/vcf> -g <genome>
+
+inputs:
+  - id: "#input"
+    type: File
+    description: |
+      The input file can be in BAM format
+          (Note: BAM _must_ be sorted by position)
+      or <bed/gff/vcf>
+    inputBinding:
+      position: 1
+      prefix: "-ibam"
+  - id: "#genomeFile"
+    type: File
+    description:
+      Input genome file.
+    inputBinding:
+      position: 2
+      prefix: "-g"
+
+  - id: "#dept"
+    type: boolean
+    default: true
+    inputBinding:
+      position: 4
+      prefix: -bg
+
+  - id: "#scale"
+    type: ["null",float ]
+    description: |
+      Scale the coverage by a constant factor.
+      Each coverage value is multiplied by this factor before being reported.
+      Useful for normalizing coverage by, e.g., reads per million (RPM).
+      - Default is 1.0; i.e., unscaled.
+      - (FLOAT)
+    inputBinding:
+      position: 4
+      prefix: -scale
+
+  - id: "#split"
+    type: ["null",boolean]
+    description: |
+      reat "split" BAM or BED12 entries as distinct BED intervals.
+      when computing coverage.
+      For BAM files, this uses the CIGAR "N" and "D" operations
+      to infer the blocks for computing coverage.
+      For BED12 files, this uses the BlockCount, BlockStarts, and BlockEnds
+      fields (i.e., columns 10,11,12).
+    inputBinding:
+      position: 4
+      prefix: "-split"
+
+  - id: "#strand"
+    type: ["null", string]
+    description: |
+      Calculate coverage of intervals from a specific strand.
+      With BED files, requires at least 6 columns (strand is column 6).
+      - (STRING): can be + or -
+    inputBinding:
+      position: 4
+      prefix: "-strand"
+
+  - id: "#pairchip"
+    type: ["null", boolean]
+    description: "pair-end chip seq experiment"
+    inputBinding:
+      position: 4
+      prefix: "-pc"
+
+  - id: "#fragmentsize"
+    type: ["null", int]
+    description: "fixed fragment size"
+    inputBinding:
+      position: 4
+      prefix: "-fs"
+
+outputs: []
+baseCommand: ["bedtools", "genomecov"]
+
+```
+From the help I know that genomecov requires -i if it is bed/gff/vcf file formats or -ibam if it is bam format. 
