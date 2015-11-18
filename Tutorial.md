@@ -139,7 +139,7 @@ outputs: []
 baseCommand: ["bedtools", "genomecov"]
 
 ```
-**inputs** is a list of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s  and I have to provide at least the uniq id and type. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes the parameter appear in the final command line. To add a prefix before parameter use *prefix*. To bind to a specific position use *position*. **If you need a parameter for pre processing in cwl and not for the final command line do not use inputBinding object**. For the *bedtools genomecov* actual order of arguments is not important so I can avoid to use *position*.
+**inputs** is a list of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s  and I have to provide at least the uniq id and type. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes the parameter appear in the final command line. To add a prefix before parameter use *prefix*. To bind to a specific position use *position*. **If you need a parameter for the preprocessing in cwl and not for the final command line do not use inputBinding object**. For the *bedtools genomecov* actual order of arguments is not important so I can avoid to use *position*.
 
 I'm ready to run my first job. Job is a json file with all required parameters for cwl:
 ```json
@@ -154,9 +154,21 @@ I'm ready to run my first job. Job is a json file with all required parameters f
     },
     "scale":1,
     "split": true,
-    "dept":"-bg"
+    "dept":true
 }
 ```
 To run a job ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```, cwltool checks all required parameters and types as well as the provided files exist if everything consistent runs the command. And I've got all the output to stdout.
 
-From the help I know that genomecov requires -i if it is bed/gff/vcf file formats or -ibam if it is bam format. 
+I would like to have cwl description as close as possible to the original tool. From the help I know that genomecov requires *-i* if it is bed/gff/vcf file formats or *-ibam* if it is bam format. Also I have to have index file together with bam. I can use either *-d*, *-bg* or *-bga* but not together.
+
+To achieve *-d*, *-bg* or *-bga* behavior I can use enum type.
+```yaml
+  - id: "#dept"
+    type:
+      name: "JustDepts"
+      type: enum
+      symbols: ["-bg","-bga","-d"]
+    inputBinding:
+      position: 4
+```
+And I have to change job file correspondingly replace the ```"dept": true``` with ```"dept":"-bg"```.
