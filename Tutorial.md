@@ -171,4 +171,30 @@ To achieve *-d*, *-bg* or *-bga* behavior I can use enum type.
     inputBinding:
       position: 4
 ```
-And I have to change job file correspondingly replace the ```"dept": true``` with ```"dept":"-bg"```.
+And I have to replace the ```"dept": true``` with ```"dept":"-bg"``` in the job file.
+
+I can safely assume that gff file has .gff extension and bam file has .bam it might be different in other environment. In draft2 it's probably the only way to check the file type. So, I'm going to change parameter with id="#input" to make it checks type of the file and add either *-i* or -*ibam* prefix to the provided file. To do that I use JavaScript and nodejs [engine](http://common-workflow-language.github.io/draft-2/#expression). In inputBinding in valueFrom object I add *engine: [node-engine.cwl](https://github.com/common-workflow-language/workflows/blob/master/engines/node-engine.cwl)* and a script. Script actually is a JavaScript function that takes a return value. To access inputs IDes in JavaScript CWL provides $job object with keys as IDes, for example: *$job['input']* holds object with id "#input". To access file path I can use *$job['input'].path* then check the extension. My function returns an array *[prefix,file_path]* so in final command line they appear in this order.
+
+```javascript
+            var prefix = ((/.*\.bam$/i).test($job['input'].path))?'-ibam':'-i';
+            return [prefix,$job['input'].path];
+```
+
+The final CWL block:
+```yaml
+  - id: "#input"
+    type: File
+    description: |
+      The input file can be in BAM format
+          (Note: BAM _must_ be sorted by position)
+      or <bed/gff/vcf>
+    inputBinding:
+      position: 1
+      valueFrom:
+        engine: node-engine.cwl
+        script: |
+          {
+            var prefix = ((/.*\.bam$/i).test($job['input'].path))?'-ibam':'-i';
+            return [prefix,$job['input'].path];
+          }
+```
