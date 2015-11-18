@@ -157,6 +157,6 @@ I'm ready to run my first job. Job is a json file with all required parameters f
     "dept":"-bg"
 }
 ```
-To run a job ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```, cwltool will check all required parameters and types as well as the provided files exist. And I've got all the output to stdout.
+To run a job ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```, cwltool checks all required parameters and types as well as the provided files exist if everything consistent runs the command. And I've got all the output to stdout.
 
 From the help I know that genomecov requires -i if it is bed/gff/vcf file formats or -ibam if it is bam format. 
