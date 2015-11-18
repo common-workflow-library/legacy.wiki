@@ -71,10 +71,10 @@ inputs:
     inputBinding:
       position: 1
       prefix: "-ibam"
+
   - id: "#genomeFile"
     type: File
-    description:
-      Input genome file.
+    description: 'Input genome file.'
     inputBinding:
       position: 2
       prefix: "-g"
@@ -139,4 +139,6 @@ outputs: []
 baseCommand: ["bedtools", "genomecov"]
 
 ```
+**inputs** is a list of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s  and I have to provide at least the uniq id and type. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes this argument appear in the final command line if you need a parameter for pre processing in cwl do not include inputBinding object. For the *bedtools genomecov* actual order of arguments is not important so I can avoid to use *position*
+
 From the help I know that genomecov requires -i if it is bed/gff/vcf file formats or -ibam if it is bam format. 
