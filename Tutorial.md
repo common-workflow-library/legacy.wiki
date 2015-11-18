@@ -17,7 +17,7 @@ I'm going to create three separate wrappers for each individual tool.
 ### bedtools
 
 To see the list of the args run ```bedtools genomecov```
-ex:
+
 ```
 Tool:    bedtools genomecov (aka genomeCoverageBed)
 Version: v2.25.0
@@ -33,7 +33,7 @@ Options:
 			genome.ucsc.edu/goldenPath/help/bedgraph.html
         ...
 ```
- I know the list of args, base command and I'm ready to write few lines of CWL file. To wrap a command line tool I will use YAML syntax and the object for the command line tool is  [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) class ). To execute my first tool I have to specify: *baseCommand, inputs, outputs*. Lets create a first cwl file ```bedtools-genomecov.cwl```, don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```) with next lines:
+ I know the list of args, base command so I think I'm ready to write few lines of CWL. The first object I need for the command line tool is  [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) class ). To make it work I have to specify: *baseCommand, inputs, outputs*. Lets create a first CWL file ```bedtools-genomecov.cwl```, don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```) with next lines:
 ```yaml
 #!/usr/bin/env cwl-runner
 class: CommandLineTool
