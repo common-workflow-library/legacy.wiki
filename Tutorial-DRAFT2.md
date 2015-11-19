@@ -250,7 +250,7 @@ The latest workable CWL [bedtools-genomecov.cwl](https://github.com/common-workf
 
 ### linux sort
 
-To the linux sort I need to pass *-k* argument which is actually repeatable *-k1,1 -k2,2n* and it means sort by column one and column two (second column is a number). I know how to add an array into CWL.
+To pass my data to the bedGraphToBigWig tool. I have to sort it by first column and then by second column within same first key. To do that from command line *sort -k1,1 -k2,2n filename*.  Argument *-k* can be repeat as many times as I'd like. For arguments that can be repeated I use CWL array:
 ```yaml
   - id: "#key"
     type: 
@@ -261,7 +261,7 @@ To the linux sort I need to pass *-k* argument which is actually repeatable *-k1
       start a key at POS1, end it at POS2 (origin 1)
 ```
 
-However, prefix will be used once before generated string and I can only separate elements with a character. Idea, I do not add inputBinding and going to use this array to form the command line in arguments.
+However, prefix will be used just before generated string and I can only separate elements with a character. Idea, I do not add inputBinding and going to use this array to form the command line in arguments.
 
 ```yaml
 arguments:
@@ -274,7 +274,9 @@ If I am crazy enough I can add regular expression to check each parameter */\d+\
 
 ### bedGraphToBigWig
 
-Nothing new to discuss here
+To make a wrapper for this one I can use what I've learned no new tricks.
 [ucsc-bedGraphToBigWig.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/ucsc-bedGraphToBigWig.cwl)
 
 ## Workflow
+
+I have all three tools wrapped in CWL. I know tools input parameters and output data. I'm ready to create my workflow. Workflow has it's own input list and output it might be confused but actually not remember that from the workflow you need a result but not whole intermediate data. To my bam-to-bigwig workflow I would like to provide bam file, normalization coefficient, split when it is RNA-seq, fragment size when it single-end ChIP-Seq, force to use pair-end fragment when it is pair-end ChIP.
