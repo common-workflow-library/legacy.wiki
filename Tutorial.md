@@ -16,7 +16,20 @@ I'm going to create three separate wrappers for each individual tool.
 
 ### bedtools
 
-To see the list of the args run ```bedtools genomecov```
+ I know a few things about bedtools - base command and subcommand can I write a CWL? Yes! I'm ready to write few lines of CWL. I have to declare class [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) and specify required properties: *baseCommand, inputs, outputs*. Lets create a first CWL file ```bedtools-genomecov.cwl```, don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```) with next lines:
+```yaml
+#!/usr/bin/env cwl-runner
+class: CommandLineTool
+description: |
+  Tool:    bedtools genomecov (aka genomeCoverageBed)
+  Sources: https://github.com/arq5x/bedtools2
+  Summary: Compute the coverage of a feature file among a genome.
+  Usage: bedtools genomecov [OPTIONS] -i <bed/gff/vcf> -g <genome>
+inputs: []
+outputs: []
+baseCommand: ["bedtools", "genomecov"]
+```
+Congratulations, now I can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov. Great, I can read the help and provide as closest as possible description.
 
 ```
 Tool:    bedtools genomecov (aka genomeCoverageBed)
@@ -33,20 +46,6 @@ Options:
 			genome.ucsc.edu/goldenPath/help/bedgraph.html
         ...
 ```
- I know the list of args, base command so I think I'm ready to write few lines of CWL. The first object I need for the command line tool is  [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) class ). To make it work I have to specify: *baseCommand, inputs, outputs*. Lets create a first CWL file ```bedtools-genomecov.cwl```, don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```) with next lines:
-```yaml
-#!/usr/bin/env cwl-runner
-class: CommandLineTool
-description: |
-  Tool:    bedtools genomecov (aka genomeCoverageBed)
-  Sources: https://github.com/arq5x/bedtools2
-  Summary: Compute the coverage of a feature file among a genome.
-  Usage: bedtools genomecov [OPTIONS] -i <bed/gff/vcf> -g <genome>
-inputs: []
-outputs: []
-baseCommand: ["bedtools", "genomecov"]
-```
-Congratulations, now I can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov. 
 
 Time to add all the inputs that I'm going to use:
 
@@ -139,7 +138,7 @@ outputs: []
 baseCommand: ["bedtools", "genomecov"]
 
 ```
-**inputs** is a list of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s  and I have to provide at least the uniq id and type. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes the parameter appear in the final command line. To add a prefix before parameter use *prefix*. To bind to a specific position use *position*. **If you need a parameter for the preprocessing in cwl and not for the final command line do not use inputBinding object**. For the *bedtools genomecov* actual order of arguments is not important so I can avoid to use *position*.
+**inputs** is a list of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s  and I have to provide at least the id and type, id has to be uniq. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes the parameter appear in the final command line. To add a prefix before parameter use *prefix*. To bind to a specific position use *position*. **If you need a parameter for the preprocessing in CWL and not for the final command line do not use inputBinding object**. For the *bedtools genomecov* actual order of arguments is not important so I can avoid to use *position*.
 
 I'm ready to run my first job. Job is a json file with all required parameters for cwl:
 ```json
@@ -157,7 +156,7 @@ I'm ready to run my first job. Job is a json file with all required parameters f
     "dept":true
 }
 ```
-To run a job ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```, cwltool checks all required parameters and types as well as the provided files exist if everything consistent runs the command. And I've got the bedGraph output to stdout.
+To run a job run ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```, cwltool checks all required parameters and types as well as the provided files are exist if everything consistent cwltool executes the command. And I've got the bedGraph output to stdout.
 
 I would like to have cwl description as close as possible to the original tool. From the help I know that for genomecov I can use either *-d*, *-bg* or *-bga* but not together. It also requires *-i* if it is bed/gff/vcf file formats or *-ibam* if it is bam format and I have to have index file together with bam.
 
@@ -173,11 +172,11 @@ To achieve *-d*, *-bg* or *-bga* behavior I can use enum type.
 ```
 And I have to replace the ```"dept": true``` with ```"dept":"-bg"``` in the job file.
 
-I can safely assume that gff file has .gff extension and bam file has .bam it might be different in other environment. In draft2 it's probably the only way to check the file type. So, I'm going to change parameter with id="#input" to make it checks type of the file and add either *-i* or -*ibam* prefix to the provided file. To do that I use JavaScript and nodejs [engine](http://common-workflow-language.github.io/draft-2/#expression). In inputBinding in valueFrom object I add *engine: [node-engine.cwl](https://github.com/common-workflow-language/workflows/blob/master/engines/node-engine.cwl)* and a script. Script actually is a JavaScript function that takes a return value. To access inputs IDes in JavaScript CWL provides $job object with keys as IDes, for example: *$job['input']* holds object with id "#input". To access file path I can use *$job['input'].path* then check the extension. My function returns an array *[prefix,file_path]* so in final command line they appear in this order.
+I can safely assume that gff file has .gff extension and bam file has .bam it might be different in other environments. In draft2 it's probably the only way to check the file type. So, I'm going to change the parameter *'input'* (id:"#input") to make it checks type of the file and add either *-i* or -*ibam* prefix to the provided file. To do that I use JavaScript and nodejs [engine](http://common-workflow-language.github.io/draft-2/#expression). In inputBinding in valueFrom object I add *engine: [node-engine.cwl](https://github.com/common-workflow-language/workflows/blob/master/engines/node-engine.cwl)* and a script. Script executes a code as it is a function we have to return a value. To access inputs IDes in JavaScript, CWL provides $job object with keys as IDes, for example: *$job['input']* holds object with id "#input". To access file path I can use *$job['input'].path* then check the extension. My function returns an array *[prefix,file_path]* (example: ['-ibam','my.bam']) so in final command line they appear in this order.
 
 ```javascript
-            var prefix = ((/.*\.bam$/i).test($job['input'].path))?'-ibam':'-i';
-            return [prefix,$job['input'].path];
+var prefix = ((/.*\.bam$/i).test($job['input'].path))?'-ibam':'-i'; //either -ibam or -i
+return [prefix,$job['input'].path]; //use the original path and add the prefix
 ```
 
 The final CWL block:
