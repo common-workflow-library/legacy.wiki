@@ -198,7 +198,7 @@ The final CWL block:
           }
 ```
 
-I can also assume that if it is a bam file the corresponding index is in the same directory and after .bam it has .bai, example: "my.bam.bai". In terms of CWL it is a secondary file and it will go into secondaryFiles object, but why do we need it? **The secondary files do not form the command line, but it is the instruction to CWL platform to check their existence, map them into a docker image or copy them to a location in a cloud.** So it is just a best practice :). I add almost the same code to the secondaryFiles except I return empty array *[]* if it is not a bam file.
+I can also assume that if it is a bam file the corresponding index is in the same directory and after .bam it has .bai, example: "my.bam.bai". In terms of CWL it is a secondary file and it will go into secondaryFiles object, but why do we need it? **The secondary files do not form the command line, but it is the instruction to CWL platform to check their existence, map them into a docker image or copy them to a location in a cloud.** So it is just a best practice :). I add almost the same code to the secondaryFiles object except I return empty array *[]* if it is not a bam file. And return an object of type File if it is .bam *{"path":"my.bam.bai", "class": "File"}* now it is not a string.
 
 ```yaml
   - id: "#input"
