@@ -29,7 +29,7 @@ inputs: []
 outputs: []
 baseCommand: ["bedtools", "genomecov"]
 ```
-Congratulations, now I can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov. Great, I can read the help and provide as closest as possible description.
+Congratulations, now I can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov. Great, I can provide as closest as possible CWL description.
 
 ```
 Tool:    bedtools genomecov (aka genomeCoverageBed)
@@ -189,6 +189,34 @@ The final CWL block:
       or <bed/gff/vcf>
     inputBinding:
       position: 1
+      valueFrom:
+        engine: node-engine.cwl
+        script: |
+          {
+            var prefix = ((/.*\.bam$/i).test($job['input'].path))?'-ibam':'-i';
+            return [prefix,$job['input'].path];
+          }
+```
+
+I can also assume that if it is a bam file the corresponding index is in the same directory and after .bam it has .bai, example: "my.bam.bai". In terms of CWL it is a secondary file and it will go into secondaryFiles object, but why do we need it? **The secondary files do not form the command line, but it is the instruction to CWL platform to check their existence, map them into a docker image or copy them to a location in a cloud.** So it is just a best practice :). I add almost the same code to the secondaryFiles except I return empty array *[]* if it is not a bam file.
+
+```yaml
+  - id: "#input"
+    type: File
+    description: |
+      The input file can be in BAM format
+          (Note: BAM _must_ be sorted by position)
+      or <bed/gff/vcf>
+    inputBinding:
+      position: 1
+      secondaryFiles:
+        - engine: node-engine.cwl
+          script: |
+           {
+            if ((/.*\.bam$/i).test($job['input'].path))
+               return {"path": $job['input'].path+".bai", "class": "File"};
+            return [];
+           }
       valueFrom:
         engine: node-engine.cwl
         script: |
