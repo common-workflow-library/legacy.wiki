@@ -225,3 +225,9 @@ I can also assume that if it is a bam file the corresponding index is in the sam
             return [prefix,$job['input'].path];
           }
 ```
+
+The latest workable CWL [bedtools-genomecov.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/bedtools-genomecov.cwl)
+
+### linux sort
+
+
