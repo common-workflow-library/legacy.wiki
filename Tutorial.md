@@ -226,7 +226,7 @@ I can also assume that if it is a bam file the corresponding index is in the sam
           }
 ```
 
-And the final thing is to redirect stdout to a file. It is good to provide future file name to save stdout. To do that we need a new parameter in inputs it holds file name type string. I would reference this name in outputs and stdout objects of CWL. To reference input I use special case engine *cwl:JsonPointer* and in the script string I provide */job/#id* in my case it is */job/genomecoverage* I have to add this parameter into the job file *"genomecoverageout": "./rna.SRR948778.bedGraph"*
+And the final thing is to redirect stdout to a file. It is good to provide future file name to save stdout. To do that we need a new parameter in inputs it holds file name type string. I would reference this name in outputs and stdout objects of CWL. To reference input I use special case engine *cwl:JsonPointer* and in the script string I provide */job/#id* in my case it is */job/genomecoverage*. I remember that I have to add this parameter into the job file *"genomecoverageout": "./rna.SRR948778.bedGraph"*
 
 ```yaml
   - id: "#genomecoverageout"
@@ -249,4 +249,3 @@ stdout:
 The latest workable CWL [bedtools-genomecov.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/bedtools-genomecov.cwl)
 
 ### linux sort
-
