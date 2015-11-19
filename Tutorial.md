@@ -249,3 +249,23 @@ stdout:
 The latest workable CWL [bedtools-genomecov.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/bedtools-genomecov.cwl)
 
 ### linux sort
+
+To the linux sort I need to pass *-k* argument which is actually repeatable *-k1,1 -k2,2n* and it means sort by column one and column two (second column is a number). I know how to add an array into CWL.
+```yaml
+  - id: "#key"
+    type: 
+      type: array
+      items: string 
+    description: |
+      -k, --key=POS1[,POS2]
+      start a key at POS1, end it at POS2 (origin 1)
+```
+
+However, prefix will be used once before generated string and I can only separate elements with a character. Idea, I do not add inputBinding and going to use this array to form the command line in arguments
+
+```yaml
+arguments:
+  - valueFrom:
+      engine: node-engine.cwl
+      script: $job['key'].map(function(i) {return "-k"+i;})
+```
