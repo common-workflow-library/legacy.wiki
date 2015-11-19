@@ -261,7 +261,7 @@ To the linux sort I need to pass *-k* argument which is actually repeatable *-k1
       start a key at POS1, end it at POS2 (origin 1)
 ```
 
-However, prefix will be used once before generated string and I can only separate elements with a character. Idea, I do not add inputBinding and going to use this array to form the command line in arguments
+However, prefix will be used once before generated string and I can only separate elements with a character. Idea, I do not add inputBinding and going to use this array to form the command line in arguments.
 
 ```yaml
 arguments:
@@ -269,3 +269,4 @@ arguments:
       engine: node-engine.cwl
       script: $job['key'].map(function(i) {return "-k"+i;})
 ```
+If I crazy enough now I can add regular expression to check each parameter */\d+\,\d+n?/g*.
