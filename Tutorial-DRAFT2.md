@@ -279,4 +279,36 @@ To make a wrapper for this one I can use what I've learned no new tricks.
 
 ## Workflow
 
-I have all three tools wrapped in CWL. I know tools input parameters and output data. I'm ready to create my workflow. Workflow has it's own input list and output it might be confused but actually not remember that from the workflow you need a result but not whole intermediate data. To my bam-to-bigwig workflow I would like to provide bam file, normalization coefficient, split when it is RNA-seq, fragment size when it single-end ChIP-Seq, force to use pair-end fragment when it is pair-end ChIP.
+I have all three tools wrapped in CWL. I know tools input parameters and output data. I'm ready to create my workflow. Workflow has it's own input and output lists it might be confused, but actually not, remember that from the workflow you need a final result but not an intermediate. In my bam-to-bigwig workflow, I would like to provide bam file, normalization coefficient, split when it is RNA-seq, fragment size when it single-end ChIP-Seq, force to use pair-end fragment when it is pair-end ChIP parameters and get bigWig file as output.
+
+```yaml
+#!/usr/bin/env cwl-runner
+
+class: Workflow
+inputs:
+  - id: "#input"
+    type: File
+
+  - id: "#genomeFile"
+    type: File
+
+  - id: "#scale"
+    type: float
+
+  - id: "#pairchip"
+    type: ["null",boolean]
+
+  - id: "#fragmentsize"
+    type: ["null",int]
+
+  - id: "#strand"
+    type: ["null",string]
+
+  - id: "#bigWig"
+    type: string
+
+outputs:
+  - id: "#outfile"
+    type: File
+    source: "#bigwig.bigWigOut"
+```
