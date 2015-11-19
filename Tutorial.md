@@ -269,4 +269,12 @@ arguments:
       engine: node-engine.cwl
       script: $job['key'].map(function(i) {return "-k"+i;})
 ```
-If I crazy enough now I can add regular expression to check each parameter */\d+\,\d+n?/g*.
+If I am crazy enough I can add regular expression to check each parameter */\d+\,\d+n?/g* - I am not :).
+[linux-sort.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/linux-sort.cwl)
+
+### bedGraphToBigWig
+
+Nothing new to discuss here
+[ucsc-bedGraphToBigWig.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/ucsc-bedGraphToBigWig.cwl)
+
+## Workflow
