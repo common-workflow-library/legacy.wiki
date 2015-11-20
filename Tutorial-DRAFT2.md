@@ -8,7 +8,7 @@ I'm going to create a separate wrapper for each individual tool.
 
 ### bedtools
 
- I know a few things about bedtools - base command and subcommand can I write a CWL? Yes! I'm ready to write few lines of CWL. I have to declare class [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) and specify required properties: *baseCommand, inputs, outputs*. Lets create a first CWL file ```bedtools-genomecov.cwl```, don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```) with next lines:
+ I know a few things about bedtools - base command and subcommand can I write a CWL? Yes! I'm ready to write a few lines of CWL. I have to declare class [CommandLineTool](http://common-workflow-language.github.io/draft-2/#commandlinetool) and specify required objects: *baseCommand, inputs, outputs*. Lets create a first CWL file ```bedtools-genomecov.cwl```. Don't forget to make it executable (```chmod +x bedtools-genomecov.cwl```). Below is the CWL code:
 ```yaml
 #!/usr/bin/env cwl-runner
 class: CommandLineTool
@@ -21,7 +21,7 @@ inputs: []
 outputs: []
 baseCommand: ["bedtools", "genomecov"]
 ```
-Congratulations, now I can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov. Great, I can provide as closest as possible CWL description.
+Now I can execute this tool directly or run ```cwltool bedtools-genomecov.cwl```. It will show the help from bedtools genomecov.
 
 ```
 Tool:    bedtools genomecov (aka genomeCoverageBed)
@@ -39,7 +39,17 @@ Options:
         ...
 ```
 
-Time to add all the inputs that I'm going to use:
+To create a coverage file I will use *bedtools genomecov* with following args: 
++ *-g* GenomeFile - chromosome sizes for the genome (required)
++ *-ratio* normalization coefficient (e.g 1/(millions of reads/fragments)) (optional)
++ *-split* To show splicing for RNA-Seq data (A small note: ChIP-seq data do not have splices but may have a gap in a read if bowtie2 for instance was used for alignment, so this parameter should not affect ChIP-seq data too much I'm going to use it always enabled, but of course we can make it optional)
++ *-bg* To output data in BedGraph format also always on
++ *-fs* To use fragment instead of reads for coverage (optional)
++ *-strand*, *-pc* - other optional args
+
+These args can be used to describe different behaviors for different data sets that I need to process (e.g RNA/ChIP single/pair stranded/unstranded).
+
+Now I can add all the inputs that I'm going to use:
 
 ```yaml
 #!/usr/bin/env cwl-runner
@@ -130,7 +140,7 @@ outputs: []
 baseCommand: ["bedtools", "genomecov"]
 
 ```
-**inputs** is a list of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s  and I have to provide at least the id and type, id has to be uniq. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes the parameter appear in the final command line. To add a prefix before parameter use *prefix*. To bind to a specific position use *position*. **If you need a parameter for the preprocessing in CWL and not for the final command line do not use inputBinding object**. For the *bedtools genomecov* actual order of arguments is not important so I can avoid to use *position*.
+To describe the bedtools coverage arguments I'll use a YAML list of of [command input parameter](http://common-workflow-language.github.io/draft-2/#commandinputparameter)s in **inputs** object.   For each parameter I have to provide at least an id and type. The id has to be unique. To make an argument optional I have to add *"null"* type to the type's list, for instance, ```type: ["null", int]``` optional argument of type int. *[inputBinding](http://common-workflow-language.github.io/draft-2/#commandlinebinding)* makes the parameter appear in the final command line. To add a prefix before parameter use *prefix*. To bind to a specific position use *position*. **If you need a parameter for the preprocessing in CWL and not for the final command line do not use the inputBinding object**. For the *bedtools genomecov* actual order of arguments is not important so I don't have to use *position*.
 
 I'm ready to run my first job. Job is a json file with all required parameters for cwl:
 ```json
@@ -148,11 +158,11 @@ I'm ready to run my first job. Job is a json file with all required parameters f
     "dept":true
 }
 ```
-To run a job run ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```, cwltool checks all required parameters and types as well as the provided files are exist if everything consistent cwltool executes the command. And I've got the bedGraph output to stdout.
+To run the job run ```cwltool bedtools-genomecov.cwl bedtools-genomecov-job.json```. Cwltool checks that all required parameters and types, as well as files exist and, if everything is consistent, cwltool will execute the command. And I am getting the bedGraph output to stdout.
 
-I would like to have cwl description as close as possible to the original tool. From the help I know that for genomecov I can use either *-d*, *-bg* or *-bga* but not together. It also requires *-i* if it is bed/gff/vcf file formats or *-ibam* if it is bam format and I have to have index file together with bam.
+Although I can run the tool as described above, I prefer to have cwl that can use all the arguments of original tool. From the bedtools description I know that for genomecov I can use either *-d*, *-bg* or *-bga* but not together. It also requires *-i* if the input file is in bed/gff/vcf file formats or *-ibam* if it is bam format and I need have to have index file together with bam.
 
-To achieve *-d*, *-bg* or *-bga* behavior I can use enum type.
+To achieve proper processing of *-d*, *-bg* or *-bga* I can use enum type.
 ```yaml
   - id: "#dept"
     type:
@@ -164,7 +174,7 @@ To achieve *-d*, *-bg* or *-bga* behavior I can use enum type.
 ```
 And I have to replace the ```"dept": true``` with ```"dept":"-bg"``` in the job file.
 
-I can safely assume that gff file has .gff extension and bam file has .bam it might be different in other environments. In draft2 it's probably the only way to check the file type. So, I'm going to change the parameter *'input'* (id:"#input") to make it checks type of the file and add either *-i* or -*ibam* prefix to the provided file. To do that I use JavaScript and nodejs [engine](http://common-workflow-language.github.io/draft-2/#expression). In inputBinding in valueFrom object I add *engine: [node-engine.cwl](https://github.com/common-workflow-language/workflows/blob/master/engines/node-engine.cwl)* and a script. Script executes a code as it is a function we have to return a value. To access inputs IDes in JavaScript, CWL provides $job object with keys as IDes, for example: *$job['input']* holds object with id "#input". To access file path I can use *$job['input'].path* then check the extension. My function returns an array *[prefix,file_path]* (example: ['-ibam','my.bam']) so in final command line they appear in this order.
+I assume that gff file has .gff extension and bam file has .bam although it might be different in other environments. In CWL draft2 it's probably the only way to check the file type. So, I'm going to change the parameter *'input'* (id:"#input") to check file type and add either *-i* or -*ibam* prefix to the provided file. To do that I use JavaScript and nodejs [engine](http://common-workflow-language.github.io/draft-2/#expression). In the inputBinding in valueFrom object I add *engine: [node-engine.cwl](https://github.com/common-workflow-language/workflows/blob/master/engines/node-engine.cwl)* and a script. Script executes a code as it is a function we have to return a value. To access inputs IDes in JavaScript, CWL provides $job object with keys as IDes, for example: *$job['input']* holds object with id "#input". To access file path I can use *$job['input'].path* then check the extension. My function returns an array *[prefix,file_path]* (example: ['-ibam','my.bam']) so in the final command line they appear in this order.
 
 ```javascript
 var prefix = ((/.*\.bam$/i).test($job['input'].path))?'-ibam':'-i'; //either -ibam or -i
