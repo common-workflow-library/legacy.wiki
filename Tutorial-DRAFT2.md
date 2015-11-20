@@ -1,18 +1,10 @@
 ## A simple three steps workflow
 
-Lets learn CWL based on a simple flat three steps workflow. Workflow will make a BigWig file from a bam file. BigWig file will represent the reads or fragment coverage for the particular genome (mm9/mm10/hg19/xenTro7/etc). To do so I will use [bedtools](https://github.com/arq5x/bedtools2) ```genomecov``` subcommand then I have to ```sort``` and finally to run ```bedGraphToBigWig``` from [UCSC userApps package](http://hgdownload.cse.ucsc.edu/admin/exe/). I would like to have a workflow that accepts ChIP-Seq and RNA-Seq data. To create a coverage file I will use *bedtools genomecov* with following args: 
-+ *-g* GenomeFile - chromosome sizes for the genome
-+ *-ratio* For all the data I have normalization coefficient
-+ *-split* To show splicing for RNA-Seq data (A small notice ChIP-seq data do not have splices but might have a gap in a read if some one uses bowtie2 for instance, so this param should not affect ChIP-seq data too much I'm going to use it by default, but of course we can make it optional)
-+ *-bg* To output data in BedGraph format
-+ *-fs* To use fragmentize instead of reads
-+ *-strand*, *-pc* - other optional args
-
-These args describe different behavior for different data sets that I have RNA/ChIP single/pair stranded/unstranded.
+Lets learn CWL based on a simple three steps workflow. The workflow will create a coverage map (e.g. for ChIP/RNA-Seq) based on results of alignment. A bam file produced by an aligner (bowtie/STAR/bwa/etc) will be used as an input and a BigWig file will be produced as an output. The BigWig file will show coverage by reads or fragments for the particular genome (mm9/mm10/hg19/xenTro7/etc). First, I will use the [bedtools](https://github.com/arq5x/bedtools2) ```genomecov``` subcommand to create a coverage map in bedGraph format then I have to ```sort``` the resulting file and finally to convert to bigwig using ```bedGraphToBigWig``` from  the [UCSC userApps package](http://hgdownload.cse.ucsc.edu/admin/exe/). I would like to have a workflow that I can use for  ChIP-Seq and RNA-Seq data. 
 
 **It is good to wrap each tool in separate .cwl file to avoid possible ID conflicts**
 
-I'm going to create three separate wrappers for each individual tool.
+I'm going to create a separate wrapper for each individual tool.
 
 ### bedtools
 
