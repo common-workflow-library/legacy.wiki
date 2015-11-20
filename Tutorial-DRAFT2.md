@@ -247,12 +247,11 @@ stdout:
   script: /job/genomecoverageout
 ```
 
-
-The latest workable CWL [bedtools-genomecov.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/bedtools-genomecov.cwl)
+The complete version of CWL description is here: [bedtools-genomecov.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/bedtools-genomecov.cwl)
 
 ### linux sort
 
-To pass my data to the bedGraphToBigWig tool. I have to sort it by first column and then by second column within same first key. To do that from command line *sort -k1,1 -k2,2n filename*.  Argument *-k* can be repeat as many times as I'd like. For arguments that can be repeated I use CWL array:
+To pass my data to the bedGraphToBigWig tool. I have to sort it by first column and then by second column within same first key. To do that from command line I use *sort -k1,1 -k2,2n filename*.  Argument *-k* can be repeated as many times as needed. For arguments that can be repeated I use CWL array:
 ```yaml
   - id: "#key"
     type: 
@@ -263,7 +262,7 @@ To pass my data to the bedGraphToBigWig tool. I have to sort it by first column 
       start a key at POS1, end it at POS2 (origin 1)
 ```
 
-However, prefix will be used just before generated string and I can only separate elements with a character. Idea, I do not add inputBinding and going to use this array to form the command line in arguments.
+However, prefix will be used just before generated string and I can only separate elements with a character. I do not add inputBinding and going to use this array to form the command line in arguments.
 
 ```yaml
 arguments:
@@ -272,16 +271,16 @@ arguments:
       script: $job['key'].map(function(i) {return "-k"+i;})
 ```
 If I am crazy enough I can add regular expression to check each parameter */\d+\,\d+n?/g* - I am not :).
-[linux-sort.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/linux-sort.cwl)
+The complete version of CWL description: [linux-sort.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/linux-sort.cwl)
 
 ### bedGraphToBigWig
 
-To make a wrapper for this one I can use what I've learned no new tricks.
-[ucsc-bedGraphToBigWig.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/ucsc-bedGraphToBigWig.cwl)
+To make a wrapper for this one I can use what I've learned above - no new tricks.
+The complete version of CWL description: [ucsc-bedGraphToBigWig.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/ucsc-bedGraphToBigWig.cwl)
 
 ## Workflow
 
-I have all three tools wrapped in CWL. I know tools input parameters and output data. I'm ready to create my workflow. Workflow has it's own input and output lists it might be confused, but actually not, remember that from the workflow you need a final result but not an intermediate. In my bam-to-bigwig workflow, I would like to provide bam file, normalization coefficient, split when it is RNA-seq, fragment size when it single-end ChIP-Seq, force to use pair-end fragment when it is pair-end ChIP parameters and get bigWig file as output.
+Now I have all three tools wrapped in CWL. I know tools input parameters and output data. I'm ready to create my workflow. Workflow has it's own input and output lists it might be confused, but actually not, remember that from the workflow you need a final result but not an intermediate. In my bam-to-bigwig workflow, I need to provide a bam file, a normalization coefficient, split for RNA-seq, fragment size for single-end ChIP-Seq, force to use actual fragment for paired-end ChIP parameters and get a bigWig file as the output.
 
 ```yaml
 #!/usr/bin/env cwl-runner
