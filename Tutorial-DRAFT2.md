@@ -251,18 +251,24 @@ The complete version of CWL description is here: [bedtools-genomecov.cwl](https:
 
 ### linux sort
 
-To pass my data to the bedGraphToBigWig tool. I have to sort it by first column and then by second column within same first key. To do that from command line I use *sort -k1,1 -k2,2n filename*.  Argument *-k* can be repeated as many times as needed. For arguments that can be repeated I use CWL array:
+To pass my data to the bedGraphToBigWig tool. I have to sort it by first column and then by second column within same first key. To do that from command line I use *sort -k1,1 -k2,2n filename*.  Argument *-k* can be repeated as many times as needed. For arguments that can be repeated I use CWL type array:
+
 ```yaml
   - id: "#key"
     type: 
       type: array
       items: string 
+      inputBinding:
+        prefix: "-k"
+    inputBinding:
+      position: 1
     description: |
       -k, --key=POS1[,POS2]
       start a key at POS1, end it at POS2 (origin 1)
 ```
+There are two inputBinding directives one is within type array which makes each element of the array be prefixed by prefix and the other is for the id *#key* which positions the set.
 
-However, prefix will be used just before generated string and I can only separate elements with a character. I do not add inputBinding and going to use this array to form the command line in arguments.
+However, if I'd like to add more logic for each array element I do not add both inputBinding and going to use this array to form the command line in arguments.
 
 ```yaml
 arguments:
@@ -270,7 +276,7 @@ arguments:
       engine: node-engine.cwl
       script: $job['key'].map(function(i) {return "-k"+i;})
 ```
-If I am crazy enough I can add regular expression to check each parameter */\d+\,\d+n?/g* - I am not :).
+For example, I can add regular expression to check each parameter */\d+\,\d+n?/g*.
 The complete version of CWL description: [linux-sort.cwl](https://github.com/common-workflow-language/workflows/blob/master/tools/linux-sort.cwl)
 
 ### bedGraphToBigWig
